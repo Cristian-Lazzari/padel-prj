@@ -13,7 +13,15 @@ return [
     |
     */
 
-    'default' => env('MAIL_MAILER', 'smtp'),
+    /*
+    | Con 'smtp' si usa 'transactional': prova la casella, poi sendmail, e se
+    | falliscono tutti e due riprova dopo 3 secondi (App\Mail\Transport\
+    | RetryTransport). Prima una casella ferma per pochi secondi bastava a
+    | far sparire una conferma, senza nessun motivo nel log.
+    */
+    'default' => env('MAIL_MAILER', 'smtp') === 'smtp'
+        ? 'transactional'
+        : env('MAIL_MAILER', 'smtp'),
 
     /*
     |--------------------------------------------------------------------------
@@ -34,6 +42,15 @@ return [
     */
 
     'mailers' => [
+        'transactional' => [
+            'transport' => 'retry',
+            'mailers' => [
+                'smtp',
+                'sendmail',
+            ],
+            'waits' => [3],
+        ],
+
         'smtp' => [
             'transport' => 'smtp',
             'host' => env('MAIL_HOST', 'smtp.mailgun.org'),
